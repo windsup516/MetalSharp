@@ -8038,7 +8038,7 @@ mod tests {
         assert!(super::PreviewTheme::ALL.contains(&space));
         assert_eq!(space.label(), "Space");
         assert_eq!(space.storage_id(), "space");
-        assert_eq!(space.dock_glow(), 0x8a3dff);
+        assert_eq!(space.dock_glow(), 0x3a8fff);
         assert_eq!(space.page_bg(), 0x07131d);
         let icon = std::fs::read_to_string(super::asset_path("theme-galaxy.svg")).unwrap();
         assert!(icon.starts_with("<svg") && icon.contains("currentColor"));
