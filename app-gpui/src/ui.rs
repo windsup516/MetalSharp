@@ -311,7 +311,8 @@ impl PreviewTheme {
             Self::Dragonfruit => 0xff66aa,
             // a calm, slightly bright cabernet
             Self::Lava => 0xb0394d,
-            Self::Space => 0xb48cff,
+            // Aurora glass: a teal highlight that holds contrast on the dark shelf.
+            Self::Space => 0x4de1c1,
         }
     }
 
@@ -324,8 +325,8 @@ impl PreviewTheme {
             Self::OrangePeel => 0xff7a1a,
             Self::Dragonfruit => 0xff2e88,
             Self::Lava => 0xc8455c,
-            // Purple underglow beneath the dock's cards.
-            Self::Space => 0x8a3dff,
+            // Electric-blue underglow beneath the dock cards.
+            Self::Space => 0x3a8fff,
         }
     }
 
@@ -337,7 +338,7 @@ impl PreviewTheme {
             Self::OrangePeel => 0x231610,
             Self::Dragonfruit => 0x2c182a,
             Self::Lava => 0x22090e,
-            Self::Space => 0x120d24,
+            Self::Space => 0x0b1823,
         }
     }
 
@@ -349,7 +350,7 @@ impl PreviewTheme {
             Self::OrangePeel => 0x2b1b12,
             Self::Dragonfruit => 0x361e33,
             Self::Lava => 0x320f16,
-            Self::Space => 0x1c1535,
+            Self::Space => 0x123449,
         }
     }
 
@@ -360,7 +361,7 @@ impl PreviewTheme {
             Self::OrangePeel => 0xf2e4d8,
             Self::Dragonfruit => 0xf8e4f0,
             Self::Lava => 0xfbeef0,
-            Self::Space => 0xece6ff,
+            Self::Space => 0xe8ffff,
             Self::Dark => 0xffffff,
         }
     }
@@ -373,7 +374,7 @@ impl PreviewTheme {
             Self::OrangePeel => 0x65452f,
             Self::Dragonfruit => 0x70405e,
             Self::Lava => 0x6a2a35,
-            Self::Space => 0x4a3a78,
+            Self::Space => 0x245b6d,
         }
     }
 
@@ -387,7 +388,7 @@ impl PreviewTheme {
                 Self::OrangePeel => 0xffaa783d,
                 Self::Dragonfruit => 0xffaad23d,
                 Self::Lava => 0xd0607a4d,
-                Self::Space => 0xb48cff3d,
+                Self::Space => 0x4de1c13d,
             },
             control_bg: self.control_bg(),
             control_text: self.control_text(),
@@ -409,12 +410,12 @@ impl PreviewTheme {
                 rgb(crate::page_palette::tc(0x9b7bff)).into(),
             ];
         }
-        // Galaxy: cosmic blue → violet → nebula magenta.
+        // Aurora: teal → electric blue → violet.
         if self == Self::Space {
             return [
-                rgb(crate::page_palette::tc(0x6a7dff)).into(),
+                rgb(crate::page_palette::tc(0x4de1c1)).into(),
+                rgb(crate::page_palette::tc(0x3a8fff)).into(),
                 rgb(crate::page_palette::tc(0x9b5cff)).into(),
-                rgb(crate::page_palette::tc(0xe36bff)).into(),
             ];
         }
         let base: gpui::Hsla = rgb(self.accent()).into();
@@ -432,7 +433,7 @@ impl PreviewTheme {
         match self {
             Self::Dark => 0x000000,
             Self::Light => 0xffffff,
-            Self::Space => 0x0a0818,
+            Self::Space => 0x07131d,
             _ => 0x111416,
         }
     }
@@ -442,7 +443,7 @@ impl PreviewTheme {
         match self {
             Self::Dark => 0x0b0b0b,
             Self::Light => 0xf4f4f4,
-            Self::Space => 0x140f2a,
+            Self::Space => 0x0b2635,
             _ => 0x1a1d20,
         }
     }
@@ -452,7 +453,7 @@ impl PreviewTheme {
         match self {
             Self::Dark => (0x080808, 0x000000),
             Self::Light => (0xf7f7f7, 0xffffff),
-            Self::Space => (0x110c26, 0x07051a),
+            Self::Space => (0x0d2631, 0x061019),
             _ => (0x0d1018, 0x07080d),
         }
     }
@@ -463,7 +464,7 @@ impl PreviewTheme {
         match self {
             Self::Dark => 0xffffff,
             Self::Light => 0x000000,
-            Self::Space => 0xe4dcff,
+            Self::Space => 0xe6ffff,
             _ => 0xefcf9d,
         }
     }
@@ -798,7 +799,7 @@ impl MetalSharpApp {
             streaming_unpair_confirm: false,
             streaming_unpair_deadline: None,
             show_setup: false,
-            theme: PreviewTheme::Dark,
+            theme: PreviewTheme::Space,
             theme_menu_open: false,
             steam_options_open: false,
             page: LibraryPage::Steam,
@@ -2334,9 +2335,13 @@ impl MetalSharpApp {
             .overflow_hidden()
             .font_family("Rethink Sans")
             .bg(if self.glass() {
-                rgba(crate::page_palette::tca(0x00000000))
+                rgba(crate::page_palette::tca(0x00000000)).into()
             } else {
-                rgba((self.theme.page_bg() << 8) | 0xff)
+                linear_gradient(
+                    180.0,
+                    linear_color_stop(rgb(self.theme.page_bg_raised()), 0.0),
+                    linear_color_stop(rgb(self.theme.page_bg()), 1.0),
+                )
             })
             // a panel under glass shows over the art alone: the library goes, and its surfaces' glass with it
             .children(covered.then(|| crate::liquid_glass::cover(true)))
@@ -7762,18 +7767,22 @@ mod tests {
         assert_eq!(super::library_search_placeholder(800.0), "Search");
         assert_eq!(super::library_search_placeholder(1040.0), "Search games…");
         let app = MetalSharpApp::new();
+        assert!(matches!(app.theme, super::PreviewTheme::Space));
         assert!(!app.streaming_open && !app.streaming_installed && !app.streaming_running);
         assert!(!app.live.enabled);
     }
 
     #[test]
-    fn space_theme_is_galaxy_purple_and_leaves_other_themes_unchanged() {
+    fn space_theme_is_aurora_teal_and_leaves_other_themes_unchanged() {
         let space = super::PreviewTheme::Space;
         assert!(super::PreviewTheme::ALL.contains(&space));
         assert_eq!(space.label(), "Space");
         assert_eq!(space.storage_id(), "space");
-        assert_eq!(space.dock_glow(), 0x8a3dff);
-        assert_eq!(space.page_bg(), 0x0a0818);
+        assert_eq!(space.accent(), 0x4de1c1);
+        assert_eq!(space.dock_glow(), 0x3a8fff);
+        assert_eq!(space.page_bg(), 0x07131d);
+        assert_eq!(space.page_bg_raised(), 0x0b2635);
+        assert_eq!(space.chrome_ink(), (0x0d2631, 0x061019));
         let icon = std::fs::read_to_string(super::asset_path("theme-galaxy.svg")).unwrap();
         assert!(icon.starts_with("<svg") && icon.contains("currentColor"));
         for theme in super::PreviewTheme::ALL {
